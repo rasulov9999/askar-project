@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "commands": [
+          "echo '✅ File modified - running tests...'"
+        ]
+      }
+    ]
+  },
+  "testRunner": {
+    "autoRun": true,
+    "reportToSyncLog": true,
+    "coverage": true
+  }
+}

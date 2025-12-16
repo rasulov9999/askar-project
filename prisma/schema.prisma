@@ -1,0 +1,25 @@
+// Prisma schema for cart storage
+// This is used for long-term persistence of inactive carts
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Cart {
+  id        String   @id
+  userId    String   @unique
+  items     String   // JSON stringified CartItem[]
+  total     Int
+  itemCount Int
+  createdAt DateTime
+  updatedAt DateTime
+  migratedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([updatedAt])
+}

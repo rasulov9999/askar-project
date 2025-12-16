@@ -39,25 +39,50 @@ export function LiveAnalytics() {
   const [isConnected, setIsConnected] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [latestEvent, setLatestEvent] = useState<CartEvent | null>(null);
+  const [usePolling, setUsePolling] = useState(false);
+
+  // Fetch stats via HTTP API
+  const fetchStats = async () => {
+    try {
+      const response = await fetch('/api/analytics/stats');
+      const result = await response.json();
+      if (result.success) {
+        setStats(result.data);
+      }
+    } catch (error) {
+      console.error('[LiveAnalytics] Failed to fetch stats:', error);
+    }
+  };
 
   useEffect(() => {
-    // Initialize WebSocket connection - use current origin
+    // Try WebSocket first, fallback to polling
     const wsUrl = typeof window !== 'undefined'
       ? window.location.origin
       : 'http://localhost:3000';
 
     const newSocket = io(wsUrl, {
       transports: ['websocket', 'polling'],
+      timeout: 5000,
+      reconnectionAttempts: 2,
     });
+
+    let connectionTimeout: NodeJS.Timeout;
 
     newSocket.on('connect', () => {
       console.log('[LiveAnalytics] Connected to WebSocket');
       setIsConnected(true);
+      clearTimeout(connectionTimeout);
     });
 
     newSocket.on('disconnect', () => {
       console.log('[LiveAnalytics] Disconnected from WebSocket');
       setIsConnected(false);
+    });
+
+    newSocket.on('connect_error', () => {
+      console.log('[LiveAnalytics] WebSocket connection failed, using HTTP polling');
+      setUsePolling(true);
+      fetchStats();
     });
 
     newSocket.on('analytics:stats', (newStats: AnalyticsStats) => {
@@ -71,13 +96,33 @@ export function LiveAnalytics() {
 
     setSocket(newSocket);
 
+    // Fallback: if no stats after 3 seconds, use HTTP
+    connectionTimeout = setTimeout(() => {
+      if (!stats) {
+        console.log('[LiveAnalytics] No WebSocket data, falling back to HTTP');
+        setUsePolling(true);
+        fetchStats();
+      }
+    }, 3000);
+
     return () => {
+      clearTimeout(connectionTimeout);
       newSocket.close();
     };
   }, []);
 
+  // Polling interval when WebSocket is not available
+  useEffect(() => {
+    if (!usePolling) return;
+
+    const interval = setInterval(fetchStats, 5000);
+    return () => clearInterval(interval);
+  }, [usePolling]);
+
   const handleRefresh = () => {
-    if (socket) {
+    if (usePolling) {
+      fetchStats();
+    } else if (socket) {
       socket.emit('analytics:refresh');
     }
   };
@@ -131,16 +176,16 @@ export function LiveAnalytics() {
         <div className="flex items-center gap-4">
           <div
             className={`flex items-center gap-2 px-3 py-1 rounded-full ${
-              isConnected ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+              isConnected ? 'bg-green-100 text-green-700' : usePolling ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700'
             }`}
           >
             <div
               className={`w-2 h-2 rounded-full ${
-                isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+                isConnected ? 'bg-green-500 animate-pulse' : usePolling ? 'bg-blue-500 animate-pulse' : 'bg-red-500'
               }`}
             />
             <span className="text-sm font-medium">
-              {isConnected ? 'Live' : 'Offline'}
+              {isConnected ? 'Live' : usePolling ? 'Polling' : 'Offline'}
             </span>
           </div>
 

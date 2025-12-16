@@ -6,6 +6,7 @@ import { CartItem } from '@/frontend/components/cart/CartItem';
 import { CartSummary } from '@/frontend/components/cart/CartSummary';
 import { EmptyCart } from '@/frontend/components/cart/EmptyCart';
 import { AIRecommendations } from '@/frontend/components/cart/AIRecommendations';
+import { PurchaseHistory } from '@/frontend/components/cart/PurchaseHistory';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Loader2, Trash2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -68,7 +69,7 @@ export default function CartPage() {
             {t.common.error}
           </h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            {error instanceof Error ? error.message : language === 'ru' ? 'Не удалось загрузить корзину' : 'Failed to load cart'}
+            {error.message}
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -139,6 +140,11 @@ export default function CartPage() {
 
       {/* AI Recommendations */}
       <AIRecommendations userId={MOCK_USER_ID} hasItems={cart.items.length > 0} />
+
+      {/* Purchase History */}
+      <div className="mt-8">
+        <PurchaseHistory userId={MOCK_USER_ID} />
+      </div>
 
       {/* Continue Shopping Link */}
       <div className="mt-8 text-center">

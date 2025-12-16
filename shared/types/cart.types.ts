@@ -41,3 +41,27 @@ export interface UpdateQuantityRequest {
   productId: string;
   quantity: number;       // 0 = remove item
 }
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  quantity: number;
+  price: number;
+  image?: string;
+}
+
+export interface Order {
+  orderId: string;
+  userId: string;
+  items: OrderItem[];
+  total: number;
+  status: 'pending' | 'processing' | 'completed' | 'cancelled';
+  createdAt: string;
+}
+
+export interface PurchaseHistory {
+  userId: string;
+  orders: Order[];
+  totalOrders: number;
+  totalSpent: number;
+}

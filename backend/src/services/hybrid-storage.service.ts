@@ -113,7 +113,7 @@ export async function deleteArchivedCart(userId: string): Promise<void> {
  * Migrate inactive carts from Redis to archive storage
  */
 export async function migrateInactiveCarts(): Promise<number> {
-  const redis = await getRedisClient();
+  const redis = getRedisClient();
   let migratedCount = 0;
 
   try {
@@ -167,7 +167,7 @@ export async function migrateInactiveCarts(): Promise<number> {
  * Get storage statistics
  */
 export async function getStorageStats(): Promise<StorageStats> {
-  const redis = await getRedisClient();
+  const redis = getRedisClient();
 
   try {
     // Redis stats
@@ -251,7 +251,7 @@ export async function getStorageStats(): Promise<StorageStats> {
  * Smart cart retrieval (checks both Redis and archive)
  */
 export async function getCartFromHybridStorage(userId: string): Promise<Cart | null> {
-  const redis = await getRedisClient();
+  const redis = getRedisClient();
   const cartKey = `cart:${userId}`;
 
   // Try Redis first (hot storage)

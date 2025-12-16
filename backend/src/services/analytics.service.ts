@@ -30,7 +30,7 @@ const ACTIVE_USERS_KEY = 'cart:active_users';
  * Track a cart event
  */
 export async function trackEvent(event: CartEvent): Promise<void> {
-  const redis = await getRedisClient();
+  const redis = getRedisClient();
 
   try {
     // Add event to Redis Stream
@@ -70,7 +70,7 @@ export async function trackEvent(event: CartEvent): Promise<void> {
  * Get analytics statistics
  */
 export async function getAnalyticsStats(): Promise<AnalyticsStats> {
-  const redis = await getRedisClient();
+  const redis = getRedisClient();
 
   try {
     // Get total events count
@@ -97,7 +97,7 @@ export async function getAnalyticsStats(): Promise<AnalyticsStats> {
 
     // Get recent events (last 10)
     const recentEventsData = await redis.xrevrange(STREAM_KEY, '+', '-', 'COUNT', 10);
-    const recentEvents: CartEvent[] = recentEventsData.map((entry) => {
+    const recentEvents: CartEvent[] = recentEventsData.map((entry: [string, string[]]) => {
       const fields = entry[1];
       return {
         type: fields[1] as CartEvent['type'],
@@ -138,7 +138,7 @@ export async function subscribeToEvents(
   callback: (event: CartEvent) => void,
   lastId = '$'
 ): Promise<void> {
-  const redis = await getRedisClient();
+  const redis = getRedisClient();
 
   try {
     while (true) {
